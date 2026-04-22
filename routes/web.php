@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\TableController;
 use App\Models\Table;
+use App\Http\Controllers\OrderHistoryController;
 use App\Models\Menu;
 
 // Halaman utama customer
@@ -39,4 +40,5 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 });
 
 // Auth routes (login, register) dari Breeze
-require __DIR__.'/auth.php';
+require __DIR__.'/auth.php';// Riwayat pesanan
+Route::get('/orders/history', [OrderHistoryController::class, 'index'])->name('orders.history');

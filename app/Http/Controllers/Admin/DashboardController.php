@@ -21,12 +21,20 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
         
+        // Statistik tambahan
+        $todayOrders = Pesanan::whereDate('created_at', today())->count();
+        $availableTables = Table::where('status', 'available')->count();
+        $occupiedTables = Table::where('status', 'occupied')->count();
+        
         return view('admin.dashboard', compact(
             'totalOrders', 
             'totalRevenue', 
             'totalMenus', 
             'totalTables', 
-            'recentOrders'
+            'recentOrders',
+            'todayOrders',
+            'availableTables',
+            'occupiedTables'
         ));
     }
 }

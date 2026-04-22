@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MenuController extends Controller
 {
@@ -24,10 +25,19 @@ class MenuController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255',
             'kategori' => 'required|string',
-            'harga' => 'required|numeric|min:0'
+            'harga' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        Menu::create($request->all());
+        $data = $request->only(['nama', 'kategori', 'harga']);
+        
+        // Upload gambar
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('menus', 'public');
+            $data['image'] = $imagePath;
+        }
+
+        Menu::create($data);
 
         return redirect()->route('admin.menu.index')
             ->with('success', 'Menu "' . $request->nama . '" berhasil ditambahkan!');
@@ -43,10 +53,23 @@ class MenuController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255',
             'kategori' => 'required|string',
-            'harga' => 'required|numeric|min:0'
+            'harga' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $menu->update($request->all());
+        $data = $request->only(['nama', 'kategori', 'harga']);
+        
+        // Upload gambar baru
+        if ($request->hasFile('image')) {
+            // Hapus gambar lama
+            if ($menu->image) {
+                Storage::disk('public')->delete($menu->image);
+            }
+            $imagePath = $request->file('image')->storage('menus', 'public');
+            $data['image'] = $imagePath;
+        }
+
+        $menu->update($data);
 
         return redirect()->route('admin.menu.index')
             ->with('success', 'Menu "' . $menu->nama . '" berhasil diupdate!');
@@ -54,15 +77,15 @@ class MenuController extends Controller
 
     public function destroy(Menu $menu)
     {
+        // Hapus gambar jika ada
+        if ($menu->image) {
+            Storage::disk('public')->delete($menu->image);
+        }
+        
         $nama = $menu->nama;
         $menu->delete();
 
         return redirect()->route('admin.menu.index')
             ->with('success', 'Menu "' . $nama . '" berhasil dihapus!');
     }
-    public function show(Menu $menu)
-{
-    // Optional: untuk detail menu
-    return view('admin.menu.show', compact('menu'));
-}
 }
